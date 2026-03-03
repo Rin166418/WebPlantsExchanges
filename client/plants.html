@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Растения - Plant Exchange</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Навигация -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="logo">🌱 PlantExchange</a>
+            <div class="nav-links">
+                <a href="/">Главная</a>
+                <a href="/plants.html" class="active">Растения</a>
+                <a href="/offers.html">Предложения</a>
+                <a href="/profile.html">Профиль</a>
+                <a href="#" id="showLoginModal" class="guest-link">Вход</a>
+                <a href="#" id="showRegisterModal" class="guest-link">Регистрация</a>
+                <div id="userInfo" class="auth-link" style="display: none;">
+                    <span id="userName"></span>
+                    <a href="#" id="logoutBtn">Выход</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="margin-top: 100px;">
+        <h1>Каталог растений</h1>
+        
+        <!-- Фильтры -->
+        <div class="filters-section">
+            <h2>Фильтры</h2>
+            <div class="filters-grid">
+                <div class="form-group">
+                    <label for="filterCategory">Категория</label>
+                    <select id="filterCategory">
+                        <option value="">Все</option>
+                        <option value="succulent">Суккуленты</option>
+                        <option value="cactus">Кактусы</option>
+                        <option value="tropical">Тропические</option>
+                        <option value="flower">Цветущие</option>
+                        <option value="tree">Деревья</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="filterRegion">Регион</label>
+                    <input type="text" id="filterRegion" placeholder="Например: Африка">
+                </div>
+                <div class="form-group">
+                    <label for="filterCareLevel">Уровень ухода</label>
+                    <select id="filterCareLevel">
+                        <option value="">Все</option>
+                        <option value="easy">Легкий</option>
+                        <option value="medium">Средний</option>
+                        <option value="hard">Сложный</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <button class="btn btn-primary" id="applyFilters" style="margin-top: 24px;">Применить</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Список растений -->
+        <div id="plants" class="plants-grid">
+            <div class="loading">Загрузка растений...</div>
+        </div>
+    </div>
+
+    <!-- Модальные окна (те же, что в index.html) -->
+    <!-- ... -->
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        async function loadPlants(filters = {}) {
+            const container = document.getElementById('plants');
+            
+            try {
+                const plants = await API.plants.getAll(filters);
+                
+                if (plants.length === 0) {
+                    container.innerHTML = '<div class="empty-state">Растения не найдены</div>';
+                    return;
+                }
+                
+                container.innerHTML = plants.map(plant => `
+                    <div class="plant-card">
+                        ${plant.image_url ? `<img src="${plant.image_url}" class="plant-image">` : ''}
+                        <div class="plant-info">
+                            <div class="plant-name">${plant.name}</div>
+                            ${plant.category ? `<span class="plant-category">${plant.category}</span>` : ''}
+                            <p class="plant-description">${plant.description || 'Нет описания'}</p>
+                            ${plant.region ? `<div class="plant-region">${plant.region}</div>` : ''}
+                            <div class="plant-owner">
+                                <div class="owner-avatar">${plant.owner_name?.charAt(0) || '?'}</div>
+                                <span>${plant.owner_name || 'Неизвестно'}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                container.innerHTML = '<div class="empty-state">Ошибка загрузки растений</div>';
+                showNotification('Ошибка загрузки', 'error');
+            }
+        }
+
+        document.getElementById('applyFilters').addEventListener('click', () => {
+            const filters = {
+                category: document.getElementById('filterCategory').value,
+                region: document.getElementById('filterRegion').value,
+                care_level: document.getElementById('filterCareLevel').value
+            };
+            loadPlants(filters);
+        });
+
+        loadPlants();
+    </script>
+</body>
+</html>

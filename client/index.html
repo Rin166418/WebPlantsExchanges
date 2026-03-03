@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant Exchange 🌱 - Обмен растениями</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+            border-radius: 20px;
+            margin-bottom: 40px;
+        }
+        .hero-title {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+        .hero-subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            margin-top: 30px;
+        }
+        .stat-block {
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+        }
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+        .filters-section {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        .offer-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-left: 5px solid #4CAF50;
+        }
+        .offer-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+        .offer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+        .user-name {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        .user-city {
+            font-size: 0.9em;
+            color: #666;
+        }
+        .offer-badge {
+            background: #4CAF50;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 25px;
+            font-size: 0.9em;
+        }
+        .plant-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        .plant-name {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .plant-details {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 10px 0;
+        }
+        .plant-tag {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+        .desired-section {
+            background: #fff3e0;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        .desired-label {
+            font-size: 0.9em;
+            color: #e65100;
+            margin-bottom: 5px;
+        }
+        .desired-name {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #bf360c;
+        }
+        .offer-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #f0f0f0;
+        }
+        .exchange-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .exchange-btn:hover {
+            transform: scale(1.05);
+        }
+        .my-offer-badge {
+            background: #ff9800;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            margin-left: 10px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 20px;
+        }
+
+/* Герой-секция - компактная и красивая */
+.hero-section {
+    background: linear-gradient(135deg, #4CAF50 0%, #2196F3 100%);
+    color: white;
+    padding: 40px 30px;
+    border-radius: 20px;
+    margin-bottom: 30px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+
+.hero-title {
+    font-size: 2.5em;
+    font-weight: 700;
+    margin-bottom: 10px;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+}
+
+.hero-subtitle {
+    font-size: 1.1em;
+    margin-bottom: 25px;
+    opacity: 0.95;
+}
+
+.stats-bar {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    background: rgba(255,255,255,0.15);
+    padding: 20px;
+    border-radius: 50px;
+}
+
+.stat-block {
+    text-align: center;
+    min-width: 100px;
+}
+
+.stat-number {
+    font-size: 2em;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.stat-label {
+    font-size: 0.9em;
+    opacity: 0.9;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .hero-section {
+        padding: 30px 20px;
+    }
+    
+    .hero-title {
+        font-size: 2em;
+    }
+    
+    .stats-bar {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 20px;
+        padding: 15px;
+        border-radius: 30px;
+    }
+    
+    .stat-block {
+        min-width: 80px;
+    }
+    
+    .stat-number {
+        font-size: 1.5em;
+    }
+}
+    </style>
+</head>
+<body>
+    <!-- Навигация -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="logo">🌱 PlantExchange</a>
+            <div class="nav-links">
+                <a href="/" class="active">🏠 Главная</a>
+                <a href="/profile.html">👤 Профиль</a>
+                <a href="/compatible.html">🎯 Совместимые</a>
+                <a href="/reports.html">📊 Отчеты</a> 
+                
+                <!-- Ссылки для неавторизованных -->
+                <a href="#" id="showLoginModal" class="guest-link">🔑 Вход</a>
+                <a href="#" id="showRegisterModal" class="guest-link">📝 Регистрация</a>
+                
+                <!-- Информация о пользователе -->
+                <div id="userInfo" class="auth-link" style="display: none;">
+                    <span id="userName"></span>
+                    <a href="#" id="logoutBtn">🚪 Выход</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="margin-top: 100px;">
+        <!-- Герой-секция -->
+        <div class="hero-section">
+            <h1 class="hero-title">🌱 Plant Exchange</h1>
+            <p class="hero-subtitle">Обменивайтесь растениями с другими любителями зелени!</p>
+            
+            <div class="stats-bar" id="globalStats">
+                <div class="stat-block">
+                    <div class="stat-number" id="totalOffers">0</div>
+                    <div class="stat-label">Предложений</div>
+                </div>
+                <div class="stat-block">
+                    <div class="stat-number" id="totalUsers">0</div>
+                    <div class="stat-label">Участников</div>
+                </div>
+                <div class="stat-block">
+                    <div class="stat-number" id="totalExchanges">0</div>
+                    <div class="stat-label">Обменов</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Фильтры -->
+        <div class="filters-section">
+            <h2 style="margin-bottom: 20px;">🔍 Поиск предложений</h2>
+            <div class="filters-grid">
+                <div class="form-group">
+                    <label>🌿 Категория</label>
+                    <select id="filterCategory">
+                        <option value="">Все растения</option>
+                        <option value="Суккулент">🌵 Суккуленты</option>
+                        <option value="Кактус">🌵 Кактусы</option>
+                        <option value="Тропическое">🌴 Тропические</option>
+                        <option value="Цветущее">🌸 Цветущие</option>
+                        <option value="Дерево">🌳 Деревья</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>📍 Регион</label>
+                    <input type="text" id="filterRegion" placeholder="Например: Африка">
+                </div>
+                <div class="form-group">
+                    <label>✨ Что ищете?</label>
+                    <input type="text" id="searchDesired" placeholder="Что хотите получить?">
+                </div>
+                <div class="form-group">
+                    <button class="btn btn-primary" id="searchBtn" style="margin-top: 24px;">🔍 Найти</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Список предложений -->
+        <div id="offersContainer">
+            <div class="loading">⏳ Загрузка предложений...</div>
+        </div>
+    </div>
+
+    <!-- Модальное окно входа -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🔑 Вход</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">📧 Email</label>
+                    <input type="email" id="loginEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">🔒 Пароль</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">🚪 Войти</button>
+                <p style="text-align: center; margin-top: 1rem;">
+                    Нет аккаунта? <a href="#" id="switchToRegister">📝 Зарегистрироваться</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно регистрации -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📝 Регистрация</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="registerUsername">👤 Имя пользователя</label>
+                    <input type="text" id="registerUsername" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerName">📛 Ваше имя</label>
+                    <input type="text" id="registerName" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">📧 Email</label>
+                    <input type="email" id="registerEmail" required>
+                </div>
+                <!-- ПОЛЕ ДЛЯ ГОРОДА - ДОБАВЛЕНО -->
+                <div class="form-group">
+                    <label for="registerCity">🏙️ Город</label>
+                    <input type="text" id="registerCity" placeholder="Например: Москва">
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">🔒 Пароль</label>
+                    <input type="password" id="registerPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerConfirmPassword">🔒 Подтверждение</label>
+                    <input type="password" id="registerConfirmPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">📝 Зарегистрироваться</button>
+                <p style="text-align: center; margin-top: 1rem;">
+                    Уже есть аккаунт? <a href="#" id="switchToLogin">🔑 Войти</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Уведомление -->
+    <div id="notification" class="notification"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        let currentUserId = null;
+
+        // Функция для эмодзи категорий
+        function getCategoryEmoji(category) {
+            const emojis = {
+                'Суккулент': '🌵',
+                'Кактус': '🌵',
+                'Тропическое': '🌴',
+                'Цветущее': '🌸',
+                'Дерево': '🌳',
+                'Другое': '🌿'
+            };
+            return emojis[category] || '🌿';
+        }
+
+        // Загрузка глобальной статистики
+        async function loadGlobalStats() {
+            try {
+                // Используем reports/stats вместо offers/debug
+                const response = await fetch('http://localhost:3000/api/reports/stats');
+                const data = await response.json();
+                
+                console.log('📊 Статистика:', data);
+                
+                document.getElementById('totalOffers').textContent = data.active_offers || 0;
+                document.getElementById('totalUsers').textContent = data.total_users || 0;
+                document.getElementById('totalExchanges').textContent = data.completed_exchanges || 0;
+                
+            } catch (err) {
+                console.error('Error loading stats:', err);
+                // Если reports не работает, пробуем старый способ
+                try {
+                    const response = await fetch('http://localhost:3000/api/offers/debug');
+                    const data = await response.json();
+                    
+                    document.getElementById('totalOffers').textContent = data.counts?.offers || 0;
+                    document.getElementById('totalUsers').textContent = data.counts?.users || 0;
+                    
+                    // Для обменов используем отдельный запрос
+                    const exchangesResponse = await fetch('http://localhost:3000/api/exchange-requests?status=accepted');
+                    const exchanges = await exchangesResponse.json();
+                    document.getElementById('totalExchanges').textContent = exchanges.length || 0;
+                    
+                } catch (err2) {
+                    console.error('Error loading fallback stats:', err2);
+                }
+            }
+        }
+
+        // Загрузка предложений с фильтрами
+        async function loadOffers(filters = {}) {
+            const container = document.getElementById('offersContainer');
+            container.innerHTML = '<div class="loading">⏳ Загрузка предложений...</div>';
+            
+            try {
+                const activeFilters = {};
+                if (filters.category && filters.category !== '') activeFilters.category = filters.category;
+                if (filters.region && filters.region !== '') activeFilters.region = filters.region;
+                if (filters.desired_plant && filters.desired_plant !== '') activeFilters.desired_plant = filters.desired_plant;
+                
+                let url = 'http://localhost:3000/api/offers';
+                const params = new URLSearchParams(activeFilters).toString();
+                if (params) url += '?' + params;
+                
+                const response = await fetch(url);
+                const offers = await response.json();
+                
+                if (offers.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div style="font-size: 60px; margin-bottom: 20px;">🔍</div>
+                            <h3>Ничего не найдено</h3>
+                            <p>Попробуйте изменить параметры поиска</p>
+                            <button class="btn btn-primary" onclick="resetFilters()">🔄 Сбросить фильтры</button>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                container.innerHTML = offers.map(offer => {
+                    const isMyOffer = currentUserId && offer.user_id === currentUserId;
+                    
+                    return `
+                    <div class="offer-card">
+                        <div class="offer-header">
+                            <div class="user-badge">
+                                <div class="user-avatar">${offer.user_name ? offer.user_name.charAt(0).toUpperCase() : '?'}</div>
+                                <div class="user-info">
+                                    <span class="user-name">${offer.user_name || 'Пользователь'}</span>
+                                    <span class="user-city">${offer.user_city ? `📍 ${offer.user_city}` : '📍 Город не указан'}</span>
+                                </div>
+                            </div>
+                            ${isMyOffer ? '<span class="my-offer-badge">🌟 Моё предложение</span>' : ''}
+                        </div>
+                        
+                        <div class="plant-section">
+                            <div class="plant-name">${offer.plant_name || 'Растение'}</div>
+                            <div class="plant-details">
+                                ${offer.plant_category ? `<span class="plant-tag">${getCategoryEmoji(offer.plant_category)} ${offer.plant_category}</span>` : ''}
+                                ${offer.plant_region ? `<span class="plant-tag">📍 ${offer.plant_region}</span>` : ''}
+                            </div>
+                            ${offer.plant_description ? `<p style="color: #666; margin-top: 10px;">${offer.plant_description}</p>` : ''}
+                        </div>
+                        
+                        <div class="desired-section">
+                            <div class="desired-label">✨ ХОЧЕТ ПОЛУЧИТЬ</div>
+                            <div class="desired-name">${offer.desired_plant_name}</div>
+                        </div>
+                        
+                        ${offer.description ? `<p style="color: #666; font-style: italic; margin: 10px 0;">📝 ${offer.description}</p>` : ''}
+                        
+                        <div class="offer-footer">
+                            <span class="date">📅 ${new Date(offer.created_at).toLocaleDateString('ru-RU')}</span>
+                            ${API.token && !isMyOffer ? 
+                                `<button class="exchange-btn" onclick="proposeExchange(${offer.id})">
+                                    🤝 Предложить обмен
+                                 </button>` : 
+                                !API.token ?
+                                `<button class="exchange-btn" onclick="document.getElementById('showLoginModal').click()">
+                                    🔑 Войдите для обмена
+                                 </button>` : ''
+                            }
+                        </div>
+                    </div>
+                `}).join('');
+                
+            } catch (err) {
+                console.error('❌ Ошибка загрузки:', err);
+                container.innerHTML = '<div class="empty-state">❌ Ошибка загрузки</div>';
+            }
+        }
+
+        // Функция предложения обмена
+        window.proposeExchange = async (offerId) => {
+            if (!API.token) {
+                document.getElementById('showLoginModal').click();
+                return;
+            }
+            
+            const message = prompt(`💬 Напишите сообщение пользователю (необязательно):`, 'Хочу обменяться!');
+            if (message === null) return;
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/exchange-requests', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${API.token}`
+                    },
+                    body: JSON.stringify({
+                        offer_id: offerId,
+                        message: message || ''
+                    })
+                });
+                
+                if (response.ok) {
+                    showNotification('✅ Заявка отправлена! Проверьте профиль', 'success');
+                } else {
+                    throw new Error('Ошибка при отправке');
+                }
+            } catch (err) {
+                showNotification('❌ Ошибка при отправке заявки', 'error');
+            }
+        };
+
+        // Функция сброса фильтров
+        window.resetFilters = function() {
+            document.getElementById('filterCategory').value = '';
+            document.getElementById('filterRegion').value = '';
+            document.getElementById('searchDesired').value = '';
+            loadOffers({});
+        }
+
+        // Показ уведомлений
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+            setTimeout(() => notification.classList.remove('show'), 3000);
+        }
+
+        // Получение текущего пользователя
+        async function getCurrentUser() {
+            if (API.token) {
+                try {
+                    const userData = await API.auth.getProfile();
+                    currentUserId = userData.id;
+                } catch (err) {
+                    console.error('Error getting user:', err);
+                }
+            }
+        }
+
+        // Обработка фильтров
+        document.getElementById('searchBtn').addEventListener('click', () => {
+            const filters = {
+                category: document.getElementById('filterCategory').value,
+                region: document.getElementById('filterRegion').value,
+                desired_plant: document.getElementById('searchDesired').value
+            };
+            loadOffers(filters);
+        });
+
+        document.getElementById('searchDesired').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('searchBtn').click();
+            }
+        });
+
+        // Инициализация
+        (async function() {
+            await getCurrentUser();
+            await loadGlobalStats();
+            await loadOffers();
+        })();
+
+        // Обновление при изменении авторизации
+        document.addEventListener('authChanged', async () => {
+            await getCurrentUser();
+            await loadOffers();
+        });
+    </script>
+</body>
+</html>

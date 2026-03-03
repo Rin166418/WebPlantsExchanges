@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мой профиль - Plant Exchange</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 20px;
+            background: #f5f5f5;
+            transition: all 0.3s;
+        }
+        .tab.active {
+            background: var(--primary-color);
+            color: white;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .request-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #ff9800;
+        }
+        .request-card.accepted {
+            border-left-color: #4caf50;
+        }
+        .request-card.rejected {
+            border-left-color: #f44336;
+        }
+        .request-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .btn-accept {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+        .btn-reject {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+        .btn-add {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 10px 5px;
+        }
+        .btn-add:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 10px 5px;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        .status-pending { background: #fff3e0; color: #e65100; }
+        .status-accepted { background: #e8f5e9; color: #2e7d32; }
+        .status-rejected { background: #ffebee; color: #c62828; }
+        .status-active { background: #e8f5e9; color: #2e7d32; }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+        }
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .close-btn {
+            font-size: 24px;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+        .plant-card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .plant-category {
+            display: inline-block;
+            padding: 3px 10px;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            border-radius: 20px;
+            font-size: 0.85em;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .no-plants-message {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <!-- Навигация -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="logo">🌱 PlantExchange</a>
+            <div class="nav-links">
+                <a href="/">🏠 Главная</a>
+                <a href="/profile.html" class="active">👤 Профиль</a>
+                <a href="/compatible.html">🎯 Совместимые</a>
+                <a href="/reports.html">📊 Отчеты</a> 
+                
+                <!-- Ссылки для неавторизованных -->
+                <a href="#" id="showLoginModal" class="guest-link">🔑 Вход</a>
+                <a href="#" id="showRegisterModal" class="guest-link">📝 Регистрация</a>
+                
+                <!-- Информация о пользователе -->
+                <div id="userInfo" class="auth-link" style="display: none;">
+                    <span id="userName"></span>
+                    <a href="#" id="logoutBtn">🚪 Выход</a>
+                    <span id="notificationBadge" class="notification-badge" style="display: none;">0</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="margin-top: 100px;">
+        <!-- Профиль -->
+        <div class="profile-header">
+            <div class="profile-avatar" id="profileAvatar">🌱</div>
+            <div class="profile-info">
+                <h1 id="profileDisplayName">Загрузка...</h1>
+                <p id="profileDisplayEmail"></p>
+                <p id="profileDisplayCity">📍 Город не указан</p>
+                <div class="profile-stats" id="profileStats">
+                    <div class="stat-item">
+                        <div class="stat-value">-</div>
+                        <div class="stat-label">🌱 Растений</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">-</div>
+                        <div class="stat-label">📦 Предложений</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">-</div>
+                        <div class="stat-label">🤝 Заявок </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Кнопки действий -->
+        <div class="action-buttons">
+            <button class="btn-add" id="addPlantBtn">➕ Добавить растение</button>
+            <button class="btn-add" id="addOfferBtn">📦 Создать предложение</button>
+        </div>
+
+        <!-- Вкладки -->
+        <div class="tabs">
+            <div class="tab active" data-tab="incoming">📥 Входящие заявки</div>
+            <div class="tab" data-tab="outgoing">📤 Мои заявки</div>
+            <div class="tab" data-tab="history">📋 История обменов</div> 
+            <div class="tab" data-tab="my-plants">🌱 Мои растения</div>
+            <div class="tab" data-tab="my-offers">📦 Мои предложения</div>
+        </div>
+
+        <!-- Входящие заявки -->
+        <div id="incoming-tab" class="tab-content active">
+            <h2>📥 Кто хочет обменяться с вами</h2>
+            <div id="incomingRequests"></div>
+        </div>
+
+        <!-- Исходящие заявки -->
+        <div id="outgoing-tab" class="tab-content">
+            <h2>📤 Ваши запросы на обмен</h2>
+            <div id="outgoingRequests"></div>
+        </div>
+
+        <!-- Мои растения -->
+        <div id="my-plants-tab" class="tab-content">
+            <h2>🌱 Мои растения</h2>
+            <div id="myPlants" class="plants-grid"></div>
+        </div>
+
+        <!-- Мои предложения -->
+        <div id="my-offers-tab" class="tab-content">
+            <h2>📦 Мои предложения</h2>
+            <div id="myOffers" class="offers-grid"></div>
+        </div>
+
+        <div id="history-tab" class="tab-content">
+            <h2>📋 История обменов</h2>
+            <div id="exchangeHistory"></div>
+        </div>
+    </div>
+
+    <!-- Модальное окно добавления растения -->
+    <div id="addPlantModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>➕ Добавить растение</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="addPlantForm">
+                <div class="form-group">
+                    <label for="plantName">🌿 Название растения *</label>
+                    <input type="text" id="plantName" placeholder="Например: Алоэ Вера" required>
+                </div>
+                <div class="form-group">
+                    <label for="plantCategory">🌱 Категория</label>
+                    <select id="plantCategory">
+                        <option value="">Выберите категорию</option>
+                        <option value="succulent">🌵 Суккулент</option>
+                        <option value="cactus">🌵 Кактус</option>
+                        <option value="tropical">🌴 Тропическое</option>
+                        <option value="flower">🌸 Цветущее</option>
+                        <option value="tree">🌳 Дерево</option>
+                        <option value="other">🌿 Другое</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="plantRegion">📍 Регион происхождения</label>
+                    <input type="text" id="plantRegion" placeholder="Например: Африка">
+                </div>
+                <div class="form-group">
+                    <label for="plantDescription">📝 Описание</label>
+                    <textarea id="plantDescription" rows="3" placeholder="Краткое описание растения..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">✅ Добавить растение</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно создания предложения -->
+    <div id="addOfferModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📦 Новое предложение</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="addOfferForm">
+                <div class="form-group">
+                    <label for="plantSelect">🌱 Выберите ваше растение *</label>
+                    <select id="plantSelect" required>
+                        <option value="">Загрузка растений...</option>
+                    </select>
+                </div>
+                <div id="noPlantsMessage" class="no-plants-message" style="display: none;">
+                    <p>У вас пока нет растений. Сначала добавьте растение!</p>
+                    <button type="button" class="btn-add" onclick="closeOfferModalAndOpenPlantModal()">➕ Добавить растение</button>
+                </div>
+                <div class="form-group">
+                    <label for="desiredPlant">✨ Что хотите получить? *</label>
+                    <input type="text" id="desiredPlant" placeholder="Например: Кактус" required>
+                </div>
+                <div class="form-group">
+                    <label for="offerDescription">📝 Описание (необязательно)</label>
+                    <textarea id="offerDescription" rows="3" placeholder="Дополнительные пожелания..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;" id="submitOfferBtn">✅ Создать предложение</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальные окна входа/регистрации -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🔑 Вход</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">📧 Email</label>
+                    <input type="email" id="loginEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">🔒 Пароль</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">🚪 Войти</button>
+                <p style="text-align: center; margin-top: 1rem;">
+                    Нет аккаунта? <a href="#" id="switchToRegister">📝 Зарегистрироваться</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📝 Регистрация</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="registerUsername">👤 Имя пользователя</label>
+                    <input type="text" id="registerUsername" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerName">📛 Ваше имя</label>
+                    <input type="text" id="registerName" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">📧 Email</label>
+                    <input type="email" id="registerEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">🔒 Пароль</label>
+                    <input type="password" id="registerPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerConfirmPassword">🔒 Подтверждение</label>
+                    <input type="password" id="registerConfirmPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">📝 Зарегистрироваться</button>
+                <p style="text-align: center; margin-top: 1rem;">
+                    Уже есть аккаунт? <a href="#" id="switchToLogin">🔑 Войти</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Уведомление -->
+    <div id="notification" class="notification"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        // Переключение вкладок
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab + '-tab').classList.add('active');
+            });
+        });
+
+        // Глобальные переменные
+        let currentUserId = null;
+
+        // Загрузка профиля
+        async function loadProfile() {
+            if (!API.token) {
+                window.location.href = '/';
+                return;
+            }
+
+            try {
+                const userData = await API.auth.getProfile();
+                currentUserId = userData.id;
+                
+                const stats = await API.users.getStats(userData.id);
+                
+                document.getElementById('profileDisplayName').textContent = userData.name;
+                document.getElementById('profileDisplayEmail').textContent = userData.email;
+                document.getElementById('profileDisplayCity').innerHTML = `📍 ${userData.city || 'Город не указан'}`;
+                
+                const avatar = document.getElementById('profileAvatar');
+                avatar.textContent = userData.name.charAt(0).toUpperCase();
+                
+                document.getElementById('profileStats').innerHTML = `
+                    <div class="stat-item">
+                        <div class="stat-value">${stats.plants_count || 0}</div>
+                        <div class="stat-label">🌱 Растений</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${stats.offers_count || 0}</div>
+                        <div class="stat-label">📦 Предложений</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${stats.exchanges_count || 0}</div>
+                        <div class="stat-label">🤝 Обменов</div>
+                    </div>
+                `;
+                
+                // Загружаем все данные
+                loadIncomingRequests();
+                loadOutgoingRequests();
+                loadMyPlants(userData.id);
+                loadMyOffers(userData.id);
+                loadUserPlantsForSelect(userData.id);
+                await loadHistory();
+                
+            } catch (error) {
+                console.error('Error loading profile:', error);
+                showNotification('Ошибка загрузки профиля', 'error');
+            }
+        }
+
+        // Загрузка моих растений
+        async function loadMyPlants(userId) {
+            try {
+                console.log('📥 Загружаем растения для пользователя:', userId);
+                
+                const plants = await API.plants.getUserPlants(userId);
+                console.log('🌱 Получены растения:', plants);
+                
+                const container = document.getElementById('myPlants');
+                
+                if (!plants || plants.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div style="font-size: 60px; margin-bottom: 20px;">🌱</div>
+                            <h3>У вас пока нет растений</h3>
+                            <p>Добавьте своё первое растение!</p>
+                            <button class="btn-add" onclick="document.getElementById('addPlantBtn').click()">➕ Добавить растение</button>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                container.innerHTML = plants.map(plant => `
+                    <div class="plant-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <h3 style="margin: 0;">${plant.name}</h3>
+                            <div>
+                                ${plant.category ? `<span class="plant-category">${getCategoryEmoji(plant.category)} ${plant.category}</span>` : ''}
+                                <button class="btn-delete-small" onclick="deletePlant(${plant.id})" title="Удалить растение">🗑️</button>
+                            </div>
+                        </div>
+                        ${plant.region ? `<p style="margin: 5px 0;">📍 ${plant.region}</p>` : ''}
+                        ${plant.description ? `<p style="margin: 5px 0; color: #666;">📝 ${plant.description}</p>` : ''}
+                        <p style="margin: 5px 0; color: #999; font-size: 0.9em;">📅 Добавлено: ${new Date(plant.created_at).toLocaleDateString()}</p>
+                        ${!plant.is_available ? '<p style="color: #f44336; font-size: 0.9em;">🔴 Обменяно</p>' : ''}
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('❌ Ошибка загрузки растений:', error);
+                document.getElementById('myPlants').innerHTML = `
+                    <div class="empty-state">
+                        <p>❌ Ошибка загрузки растений</p>
+                        <button class="btn-add" onclick="location.reload()">🔄 Обновить</button>
+                    </div>
+                `;
+            }
+        }
+
+        // Загрузка растений для выпадающего списка
+        async function loadUserPlantsForSelect(userId) {
+            try {
+                console.log('📥 Загружаем растения для селекта, пользователь:', userId);
+                
+                const plants = await API.plants.getUserPlants(userId);
+                console.log('🌱 Растения для селекта:', plants);
+                
+                const select = document.getElementById('plantSelect');
+                const noPlantsMessage = document.getElementById('noPlantsMessage');
+                const submitBtn = document.getElementById('submitOfferBtn');
+                
+                if (!plants || plants.length === 0) {
+                    select.innerHTML = '<option value="">🌱 У вас нет растений</option>';
+                    if (noPlantsMessage) noPlantsMessage.style.display = 'block';
+                    if (submitBtn) submitBtn.disabled = true;
+                } else {
+                    select.innerHTML = '<option value="">🌱 Выберите растение</option>' + 
+                        plants.map(plant => 
+                            `<option value="${plant.id}">🌿 ${plant.name}</option>`
+                        ).join('');
+                    if (noPlantsMessage) noPlantsMessage.style.display = 'none';
+                    if (submitBtn) submitBtn.disabled = false;
+                }
+            } catch (error) {
+                console.error('❌ Ошибка загрузки растений для селекта:', error);
+            }
+        }
+
+        // Загрузка входящих заявок
+        async function loadIncomingRequests() {
+            try {
+                const response = await fetch('http://localhost:3000/api/exchange-requests/incoming', {
+                    headers: { 'Authorization': `Bearer ${API.token}` }
+                });
+                const requests = await response.json();
+                
+                console.log('📥 Входящие (pending):', requests);
+                
+                const container = document.getElementById('incomingRequests');
+                
+                if (requests.length === 0) {
+                    container.innerHTML = '<div class="empty-state">📭 Нет входящих заявок</div>';
+                    return;
+                }
+                
+                container.innerHTML = requests.map(req => `
+                    <div class="request-card">
+                        <div style="display: flex; justify-content: space-between;">
+                            <h3>🌿 ${req.plant_name || 'Растение'}</h3>
+                            <span class="status-badge status-pending">⏳ Ожидает</span>
+                        </div>
+                        <p>👤 От: <strong>${req.from_user_name}</strong></p>
+                        <p>💬 Хочет получить: <strong>${req.desired_plant_name}</strong></p>
+                        ${req.message ? `<p>📝 Сообщение: ${req.message}</p>` : ''}
+                        <p>📅 ${new Date(req.created_at).toLocaleDateString('ru-RU')}</p>
+                        
+                        <div class="request-actions">
+                            <button class="btn-accept" onclick="acceptRequest(${req.id})">✅ Принять</button>
+                            <button class="btn-reject" onclick="rejectRequest(${req.id})">❌ Отклонить</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error('Error loading incoming requests:', err);
+            }
+        }
+
+        // Загрузка истории (все заявки)
+        async function loadHistory() {
+            try {
+                const response = await fetch('http://localhost:3000/api/exchange-requests/history', {
+                    headers: { 'Authorization': `Bearer ${API.token}` }
+                });
+                const requests = await response.json();
+                
+                console.log('📋 Все заявки из истории:', requests);
+                
+                // 🔥 ФИЛЬТРУЕМ ТОЛЬКО ПРИНЯТЫЕ И ОТКЛОНЕННЫЕ
+                const history = requests.filter(req => 
+                    req.status === 'accepted' || req.status === 'rejected'
+                );
+                
+                console.log('📋 История после фильтра (только accepted/rejected):', history);
+                
+                const container = document.getElementById('exchangeHistory');
+                
+                if (history.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div style="font-size: 60px; margin-bottom: 20px;">📋</div>
+                            <h3>История обменов пуста</h3>
+                            <p>Здесь появятся принятые и отклоненные заявки</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                container.innerHTML = history.map(req => {
+                    const isIncoming = req.to_user_id === currentUserId;
+                    const isOutgoing = req.from_user_id === currentUserId;
+                    
+                    let direction = '';
+                    if (isIncoming) direction = '← Входящий';
+                    if (isOutgoing) direction = '→ Исходящий';
+                    
+                    const statusText = req.status === 'accepted' ? '✅ Принято' : '❌ Отклонено';
+                    const borderColor = req.status === 'accepted' ? '#4caf50' : '#f44336';
+                    
+                    return `
+                    <div class="request-card ${req.status}" style="border-left-color: ${borderColor};">
+                        <div style="display: flex; justify-content: space-between;">
+                            <h3>${direction}</h3>
+                            <span class="status-badge status-${req.status}">
+                                ${statusText}
+                            </span>
+                        </div>
+                        <p>👤 ${isIncoming ? `От: ${req.from_user_name}` : `Кому: ${req.to_user_name}`}</p>
+                        <p>🌿 Растение: ${req.plant_name}</p>
+                        <p>💬 Хотел получить: ${req.desired_plant_name}</p>
+                        <p>📅 ${new Date(req.updated_at).toLocaleDateString()}</p>
+                    </div>
+                `}).join('');
+            } catch (err) {
+                console.error('Error loading history:', err);
+            }
+        }
+
+        // Обновите acceptRequest
+        window.acceptRequest = async (id) => {
+            try {
+                const response = await fetch(`http://localhost:3000/api/exchange-requests/${id}/accept`, {
+                    method: 'PUT',
+                    headers: { 'Authorization': `Bearer ${API.token}` }
+                });
+                
+                if (response.ok) {
+                    showNotification('✅ Заявка принята!', 'success');
+                    
+                    // Перезагружаем нужные данные
+                    await Promise.all([
+                        loadIncomingRequests(),
+                        loadHistory()
+                    ]);
+                    
+                    // Переключаемся на историю
+                    document.querySelector('[data-tab="history"]').click();
+                }
+            } catch (err) {
+                showNotification('❌ Ошибка', 'error');
+            }
+        };
+
+        // Обновите rejectRequest
+        window.rejectRequest = async (id) => {
+            try {
+                const response = await fetch(`http://localhost:3000/api/exchange-requests/${id}/reject`, {
+                    method: 'PUT',
+                    headers: { 'Authorization': `Bearer ${API.token}` }
+                });
+                
+                if (response.ok) {
+                    showNotification('❌ Заявка отклонена', 'info');
+                    
+                    // Перезагружаем нужные данные
+                    await Promise.all([
+                        loadIncomingRequests(),
+                        loadHistory()
+                    ]);
+                }
+            } catch (err) {
+                showNotification('❌ Ошибка', 'error');
+            }
+        };
+
+        // Загрузка исходящих заявок
+        async function loadOutgoingRequests() {
+            try {
+                const response = await fetch('http://localhost:3000/api/exchange-requests/outgoing', {
+                    headers: { 'Authorization': `Bearer ${API.token}` }
+                });
+                const requests = await response.json();
+                
+                const container = document.getElementById('outgoingRequests');
+                
+                if (requests.length === 0) {
+                    container.innerHTML = '<div class="empty-state">📭 Нет исходящих заявок</div>';
+                    return;
+                }
+                
+                container.innerHTML = requests.map(req => `
+                    <div class="request-card ${req.status}">
+                        <div style="display: flex; justify-content: space-between;">
+                            <h3>🌿 ${req.plant_name}</h3>
+                            <span class="status-badge status-${req.status}">
+                                ${req.status === 'pending' ? '⏳ Ожидает' : 
+                                  req.status === 'accepted' ? '✅ Принято' : '❌ Отклонено'}
+                            </span>
+                        </div>
+                        <p>👤 Кому: <strong>${req.to_user_name}</strong></p>
+                        <p>💬 Хочу получить: <strong>${req.desired_plant_name}</strong></p>
+                        <p>📅 ${new Date(req.created_at).toLocaleDateString('ru-RU')}</p>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error('Error loading outgoing requests:', err);
+            }
+        }
+        
+
+        // Загрузка моих предложений
+        async function loadMyOffers(userId) {
+            try {
+                const response = await fetch(`http://localhost:3000/api/offers/user/${userId}`, {
+                    headers: { 'Authorization': `Bearer ${API.token}` }
+                });
+                const offers = await response.json();
+                
+                const container = document.getElementById('myOffers');
+                
+                if (offers.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div style="font-size: 60px; margin-bottom: 20px;">📦</div>
+                            <h3>У вас пока нет предложений</h3>
+                            <p>Создайте предложение и начните обмениваться растениями!</p>
+                            <button class="btn-add" onclick="document.getElementById('addOfferBtn').click()">➕ Создать предложение</button>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                container.innerHTML = offers.map(offer => `
+                    <div class="offer-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div class="plant-name">🌿 ${offer.plant_name}</div>
+                            <button class="btn-delete-small" onclick="deleteOffer(${offer.id})" title="Удалить предложение">🗑️</button>
+                        </div>
+                        <div class="desired-plant">
+                            <div class="desired-plant-label">✨ Хочу получить</div>
+                            <div class="desired-plant-name">${offer.desired_plant_name}</div>
+                        </div>
+                        ${offer.description ? `<p class="offer-description">📝 ${offer.description}</p>` : ''}
+                        <div class="offer-footer">
+                            <span class="date">📅 ${new Date(offer.created_at).toLocaleDateString()}</span>
+                            <span class="status-badge status-${offer.status}">
+                                ${offer.status === 'active' ? '🟢 Активно' : '🔴 Закрыто'}
+                            </span>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading offers:', error);
+            }
+        }
+
+        // Функция для эмодзи категорий
+    
+        function getCategoryEmoji(category) {
+            const emojis = {
+                'Суккулент': '🌵',
+                'Кактус': '🌵',
+                'Тропическое': '🌴',
+                'Цветущее': '🌸',
+                'Дерево': '🌳',
+                'Другое': '🌿'
+            };
+            return emojis[category] || '🌿';
+        }
+
+        // Принять заявку
+        window.acceptRequest = async (id) => {
+            console.log('🟢 Начинаем принятие заявки ID:', id);
+            
+            try {
+                console.log('📡 Отправляем запрос к /api/exchange-requests/' + id + '/accept');
+                
+                const response = await fetch(`http://localhost:3000/api/exchange-requests/${id}/accept`, {
+                    method: 'PUT',
+                    headers: { 
+                        'Authorization': `Bearer ${API.token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                console.log('📥 Статус ответа:', response.status);
+                
+                const data = await response.json();
+                console.log('📦 Данные ответа:', data);
+                
+                if (response.ok) {
+                    showNotification('✅ Заявка принята!', 'success');
+                    
+                    // Получаем текущего пользователя
+                    const userData = await API.auth.getProfile();
+                    
+                    console.log('🔄 Перезагружаем все данные...');
+                    
+                    // Перезагружаем ВСЕ данные
+                    await Promise.all([
+                        loadIncomingRequests(),
+                        loadOutgoingRequests(),
+                        loadHistory(),
+                        loadMyOffers(userData.id)
+                    ]);
+                    
+                    console.log('✅ Данные перезагружены');
+                    
+                    // Переключаемся на вкладку истории
+                    document.querySelector('[data-tab="history"]').click();
+                } else {
+                    throw new Error(data.error || 'Ошибка при принятии');
+                }
+            } catch (err) {
+                console.error('❌ Ошибка:', err);
+                showNotification('❌ Ошибка при принятии заявки: ' + err.message, 'error');
+            }
+        };
+
+        // Отклонить заявку
+        window.rejectRequest = async (id) => {
+            try {
+                await fetch(`http://localhost:3000/api/exchange-requests/${id}/reject`, {
+                    method: 'PUT',
+                    headers: { 'Authorization': `Bearer ${API.token}` }
+                });
+                showNotification('❌ Заявка отклонена', 'info');
+                
+                // Перезагружаем данные
+                const userData = await API.auth.getProfile();
+                loadIncomingRequests();
+                loadOutgoingRequests();
+                loadMyOffers(userData.id);
+            } catch (err) {
+                showNotification('❌ Ошибка', 'error');
+            }
+        };
+
+        // Функция для закрытия модалки предложения и открытия модалки растения
+        window.closeOfferModalAndOpenPlantModal = () => {
+            document.getElementById('addOfferModal').classList.remove('show');
+            document.getElementById('addPlantModal').classList.add('show');
+        };
+
+        // Модальное окно добавления растения
+        const addPlantModal = document.getElementById('addPlantModal');
+        const addPlantBtn = document.getElementById('addPlantBtn');
+        const closePlantBtn = addPlantModal.querySelector('.close-btn');
+
+        addPlantBtn.addEventListener('click', () => {
+            addPlantModal.classList.add('show');
+        });
+
+        closePlantBtn.addEventListener('click', () => {
+            addPlantModal.classList.remove('show');
+        });
+
+        // Модальное окно создания предложения
+        const addOfferModal = document.getElementById('addOfferModal');
+        const addOfferBtn = document.getElementById('addOfferBtn');
+        const closeOfferBtn = addOfferModal.querySelector('.close-btn');
+
+        addOfferBtn.addEventListener('click', () => {
+            addOfferModal.classList.add('show');
+        });
+
+        closeOfferBtn.addEventListener('click', () => {
+            addOfferModal.classList.remove('show');
+        });
+
+        // Закрытие модалок по клику вне окна
+        window.addEventListener('click', (e) => {
+            if (e.target === addPlantModal) {
+                addPlantModal.classList.remove('show');
+            }
+            if (e.target === addOfferModal) {
+                addOfferModal.classList.remove('show');
+            }
+        });
+
+        // Отправка формы добавления растения
+        document.getElementById('addPlantForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const plantData = {
+                name: document.getElementById('plantName').value,
+                category: document.getElementById('plantCategory').value || null,
+                region: document.getElementById('plantRegion').value || null,
+                description: document.getElementById('plantDescription').value || null
+            };
+
+            try {
+                const userData = await API.auth.getProfile();
+                await API.plants.create({
+                    ...plantData,
+                    user_id: userData.id
+                });
+                
+                showNotification('✅ Растение добавлено!', 'success');
+                addPlantModal.classList.remove('show');
+                document.getElementById('addPlantForm').reset();
+                
+                // Перезагружаем данные
+                await loadMyPlants(userData.id);
+                await loadUserPlantsForSelect(userData.id);
+                
+            } catch (err) {
+                console.error('Error adding plant:', err);
+                showNotification('❌ Ошибка при добавлении растения', 'error');
+            }
+        });
+
+        // Отправка формы создания предложения
+        document.getElementById('addOfferForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const plant_id = document.getElementById('plantSelect').value;
+            const desired_plant_name = document.getElementById('desiredPlant').value;
+            const description = document.getElementById('offerDescription').value;
+
+            if (!plant_id || !desired_plant_name) {
+                showNotification('Заполните все поля!', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:3000/api/offers', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${API.token}`
+                    },
+                    body: JSON.stringify({
+                        plant_id: parseInt(plant_id),
+                        desired_plant_name,
+                        description
+                    })
+                });
+
+                if (response.ok) {
+                    showNotification('✅ Предложение создано!', 'success');
+                    addOfferModal.classList.remove('show');
+                    document.getElementById('addOfferForm').reset();
+                    
+                    // Перезагружаем данные
+                    const userData = await API.auth.getProfile();
+                    await loadMyOffers(userData.id);
+                } else {
+                    throw new Error('Ошибка');
+                }
+            } catch (err) {
+                console.error('Error:', err);
+                showNotification('❌ Ошибка при создании', 'error');
+            }
+        });
+
+        // Показ уведомлений
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+            setTimeout(() => notification.classList.remove('show'), 3000);
+        }
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!API.token) {
+                window.location.href = '/';
+                return;
+            }
+            loadProfile();
+        });
+
+        // Удалить растение
+        window.deletePlant = async (plantId) => {
+            if (!confirm('❓ Вы уверены, что хотите удалить это растение?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`http://localhost:3000/api/plants/${plantId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${API.token}` }
+                });
+                
+                if (response.ok) {
+                    showNotification('✅ Растение удалено', 'success');
+                    
+                    // Перезагружаем данные
+                    const userData = await API.auth.getProfile();
+                    await Promise.all([
+                        loadMyPlants(userData.id),
+                        loadUserPlantsForSelect(userData.id),
+                        loadMyOffers(userData.id)
+                    ]);
+                } else {
+                    const data = await response.json();
+                    throw new Error(data.error || 'Ошибка при удалении');
+                }
+            } catch (err) {
+                console.error('Error deleting plant:', err);
+                showNotification('❌ Ошибка при удалении: ' + err.message, 'error');
+            }
+        };
+
+        // Удалить предложение
+        window.deleteOffer = async (offerId) => {
+            if (!confirm('❓ Вы уверены, что хотите удалить это предложение? Все связанные заявки будут отклонены.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`http://localhost:3000/api/offers/${offerId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${API.token}` }
+                });
+                
+                if (response.ok) {
+                    showNotification('✅ Предложение удалено', 'success');
+                    
+                    // Перезагружаем данные
+                    const userData = await API.auth.getProfile();
+                    await Promise.all([
+                        loadMyOffers(userData.id),
+                        loadIncomingRequests(),
+                        loadHistory()
+                    ]);
+                } else {
+                    const data = await response.json();
+                    throw new Error(data.error || 'Ошибка при удалении');
+                }
+            } catch (err) {
+                console.error('Error deleting offer:', err);
+                showNotification('❌ Ошибка при удалении: ' + err.message, 'error');
+            }
+        };
+    </script>
+</body>
+</html>
